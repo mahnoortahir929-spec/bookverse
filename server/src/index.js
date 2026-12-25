@@ -64,7 +64,7 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 400).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   const totalBooks = db.prepare('SELECT COUNT(*) AS c FROM books').get().c;
-  console.log(`BookVerse API running on http://localhost:${PORT} (${totalBooks} books indexed)`);
+  console.log(`BookVerse API running on http://0.0.0.0:${PORT} (${totalBooks} books indexed)`);
 });

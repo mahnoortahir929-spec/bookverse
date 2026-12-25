@@ -7,4 +7,6 @@ server/uploads/covers/*
 !server/uploads/covers/.gitkeep
 .env
 tools/
+github_upload/
+
 
