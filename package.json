@@ -1,0 +1,21 @@
+{
+  "name": "bookverse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c \"yellow,cyan\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "seed": "node server/src/scripts/seedBooks.js",
+    "add-famous": "node server/src/scripts/addFamousBooks.js",
+    "verify-db": "node server/src/scripts/verifyDb.js",
+    "build": "npm run build --prefix client",
+    "deploy-build": "npm install --prefix server && npm install --prefix client && npm run build && npm run seed && npm run add-famous",
+    "start": "npm run start --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

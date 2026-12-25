@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bookverse
+    env: node
+    plan: free
+    buildCommand: npm run deploy-build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: JWT_SECRET
+        generateValue: true
