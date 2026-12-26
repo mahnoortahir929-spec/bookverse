@@ -18,7 +18,7 @@ export default function HomePage({ onSelectBook }) {
   const [continueList, setContinueList] = useState([]);
 
   const shelfOptions = [
-    { slug: 'featured', name: 'Featured Collection', accent_color: '#967247' },
+    { slug: 'featured', name: 'Trending & Popular', accent_color: '#967247' },
     ...categories
   ];
   const isSpecialShelf = selectedShelfSlug === 'featured';
@@ -85,7 +85,7 @@ export default function HomePage({ onSelectBook }) {
         <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.35rem' }}>
           <span className="eyebrow">
             {selectedShelfSlug === 'featured'
-              ? '1,000 Complete Readable Books · 10 Collections'
+              ? 'Trending & Popular · 1,000 Complete Readable Books'
               : `Room ${String(activeShelfIdx).padStart(2, '0')} · ${activeShelf.book_count || 100} Complete Readable Books`}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.35rem', fontSize: 'clamp(2.05rem, 3.8vw, 3.1rem)' }}>
@@ -93,7 +93,7 @@ export default function HomePage({ onSelectBook }) {
           </h1>
           <p className="page-subtitle" style={{ maxWidth: 640, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
             {selectedShelfSlug === 'featured'
-              ? 'Every single volume in BookVerse is 100% readable in full right inside our digital reader — click Read Now on any book.'
+              ? 'Explore the world’s most loved & trending full-readable books across 10 curated 3D rooms — click Read Now on any volume.'
               : activeShelf.description}
           </p>
 
