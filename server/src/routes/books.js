@@ -2,11 +2,12 @@ import express from 'express';
 import { db } from '../db/database.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { paginateChapters } from '../db/utils.js';
+import { fetchGutenbergFullText } from '../db/gutenberg.js';
 
 const router = express.Router();
 
 const SORT_MAP = {
-  featured: "CASE WHEN b.is_featured = 2 AND b.reading_availability != 'full_public_domain' THEN 0 WHEN b.reading_availability = 'full_public_domain' THEN 1 WHEN b.is_featured = 1 THEN 2 ELSE 3 END ASC, (b.rating IS NOT NULL) DESC, b.rating DESC, b.id ASC",
+  featured: 'b.is_featured DESC, (b.rating IS NOT NULL) DESC, b.rating DESC, (b.gutenberg_id IS NULL) ASC, b.gutenberg_id ASC, b.id ASC',
   title_asc: 'LOWER(b.title) ASC',
   title_desc: 'LOWER(b.title) DESC',
   author_asc: 'LOWER(b.author) ASC, LOWER(b.title) ASC',
@@ -73,7 +74,7 @@ router.get('/search', (req, res) => {
         WHEN b.genre LIKE ? THEN 5
         ELSE 6
       END ASC,
-      (b.reading_availability = 'full_public_domain') DESC,
+      b.is_featured DESC,
       (b.rating IS NOT NULL) DESC,
       b.rating DESC,
       LOWER(b.title) ASC
@@ -85,7 +86,6 @@ router.get('/search', (req, res) => {
     .prepare(`${BASE_SELECT} ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`)
     .all(...params, ...orderParams, limit, offset);
 
-  // Category facets for the search query (ignoring category filter)
   let facetWhere = '';
   let facetParams = [];
   if (q) {
@@ -156,91 +156,20 @@ router.get('/', (req, res) => {
     .prepare(`SELECT COUNT(*) AS c FROM books b JOIN categories c ON c.id = b.category_id ${whereSql}`)
     .get(...params).c;
 
-  // For default featured browsing (when no availability filter is set), alternate
-  // famous bestsellers and complete full-text Read Now books 1-for-1 so both are
-  // immediately visible — and index 3 (the center book on load) is always Read Now!
-  let books;
-  if (sortKey === 'featured' && !availability) {
-    if (featured && !category) {
-      books = db
-        .prepare(`
-          WITH ranked_in_bucket_cat AS (
-            SELECT b.id, b.book_uid, b.open_library_key, b.gutenberg_id, b.title, b.author,
-                   b.category_id, c.slug AS category_slug, c.name AS category_name, c.accent_color AS category_color,
-                   b.genre, b.cover_url, b.description, b.publication_year, b.language,
-                   b.page_count, b.rating, b.reading_availability, b.preview_text,
-                   b.external_read_url, b.is_featured, b.created_at, b.updated_at,
-                   c.display_order,
-                   CASE WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 0 END AS is_pd,
-                   ROW_NUMBER() OVER (
-                     PARTITION BY (b.reading_availability = 'full_public_domain'), b.category_id
-                     ORDER BY
-                       (b.is_featured = 2) DESC,
-                       (b.rating IS NOT NULL) DESC,
-                       b.rating DESC,
-                       b.id ASC
-                   ) AS cat_rn
-            FROM books b
-            JOIN categories c ON c.id = b.category_id
-            ${whereSql}
-          ),
-          alternated AS (
-            SELECT *,
-                   ROW_NUMBER() OVER (
-                     PARTITION BY is_pd
-                     ORDER BY cat_rn ASC, display_order ASC
-                   ) AS bucket_rn
-            FROM ranked_in_bucket_cat
-          )
-          SELECT id, book_uid, open_library_key, gutenberg_id, title, author,
-                 category_id, category_slug, category_name, category_color,
-                 genre, cover_url, description, publication_year, language,
-                 page_count, rating, reading_availability, preview_text,
-                 external_read_url, is_featured, created_at, updated_at
-          FROM alternated
-          ORDER BY (bucket_rn * 2 + is_pd) ASC, is_pd ASC
-          LIMIT ? OFFSET ?
-        `)
-        .all(...params, limit, offset);
-    } else {
-      books = db
-        .prepare(`
-          WITH bucketed AS (
-            SELECT b.id, b.book_uid, b.open_library_key, b.gutenberg_id, b.title, b.author,
-                   b.category_id, c.slug AS category_slug, c.name AS category_name, c.accent_color AS category_color,
-                   b.genre, b.cover_url, b.description, b.publication_year, b.language,
-                   b.page_count, b.rating, b.reading_availability, b.preview_text,
-                   b.external_read_url, b.is_featured, b.created_at, b.updated_at,
-                   CASE WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 0 END AS is_pd,
-                   ROW_NUMBER() OVER (
-                     PARTITION BY (b.reading_availability = 'full_public_domain')
-                     ORDER BY
-                       (b.is_featured = 2) DESC,
-                       (b.is_featured = 1) DESC,
-                       (b.rating IS NOT NULL) DESC,
-                       b.rating DESC,
-                       b.id ASC
-                   ) AS bucket_rn
-            FROM books b
-            JOIN categories c ON c.id = b.category_id
-            ${whereSql}
-          )
-          SELECT id, book_uid, open_library_key, gutenberg_id, title, author,
-                 category_id, category_slug, category_name, category_color,
-                 genre, cover_url, description, publication_year, language,
-                 page_count, rating, reading_availability, preview_text,
-                 external_read_url, is_featured, created_at, updated_at
-          FROM bucketed
-          ORDER BY (bucket_rn * 2 + is_pd) ASC, is_pd ASC
-          LIMIT ? OFFSET ?
-        `)
-        .all(...params, limit, offset);
-    }
-  } else {
-    books = db
-      .prepare(`${BASE_SELECT} ${whereSql} ORDER BY ${SORT_MAP[sortKey]} LIMIT ? OFFSET ?`)
-      .all(...params, limit, offset);
+  let effectiveOrder = SORT_MAP[sortKey];
+  if (featured && sortKey === 'featured' && !category) {
+    effectiveOrder = `
+      ROW_NUMBER() OVER (
+        PARTITION BY b.category_id
+        ORDER BY b.is_featured DESC, (b.rating IS NOT NULL) DESC, b.rating DESC, (b.gutenberg_id IS NULL) ASC, b.gutenberg_id ASC, b.id ASC
+      ) ASC,
+      c.display_order ASC
+    `;
   }
+
+  const books = db
+    .prepare(`${BASE_SELECT} ${whereSql} ORDER BY ${effectiveOrder} LIMIT ? OFFSET ?`)
+    .all(...params, limit, offset);
 
   return res.json({
     books,
@@ -294,8 +223,8 @@ router.get('/:id', optionalAuth, (req, res) => {
   });
 });
 
-// GET /api/books/:id/content — Paginated reading content
-router.get('/:id/content', (req, res) => {
+// GET /api/books/:id/content — Complete readable full-text (cached or streamed on-demand from Project Gutenberg)
+router.get('/:id/content', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!Number.isInteger(id)) {
     return res.status(400).json({ error: 'Invalid book ID.' });
@@ -311,14 +240,15 @@ router.get('/:id/content', (req, res) => {
     .get(id);
 
   let chapters = [];
-  let contentType = book.reading_availability === 'full_public_domain' ? 'full_public_domain' : 'authorized_preview';
-  let sourceAttribution = 'Open Library Catalog & Authorized Preview';
-  let totalWords = 0;
+  let contentType = 'full_public_domain';
+  let sourceAttribution = book.gutenberg_id
+    ? `Project Gutenberg Public Domain Edition (#${book.gutenberg_id})`
+    : 'BookVerse Digital Archive';
+  let totalWords = contentRow?.total_words || 0;
 
-  if (contentRow) {
+  if (contentRow && totalWords >= 500) {
     contentType = contentRow.content_type;
     sourceAttribution = contentRow.source_attribution;
-    totalWords = contentRow.total_words;
     try {
       chapters = JSON.parse(contentRow.chapters_json);
     } catch {
@@ -326,10 +256,38 @@ router.get('/:id/content', (req, res) => {
     }
   }
 
+  // Transparently fetch & cache complete full text on first open for on-demand Gutenberg books
+  if ((!Array.isArray(chapters) || chapters.length === 0 || totalWords < 500) && book.gutenberg_id) {
+    const fetched = await fetchGutenbergFullText(book.gutenberg_id);
+    if (fetched) {
+      chapters = fetched.chapters;
+      totalWords = fetched.totalWords;
+      sourceAttribution = fetched.sourceAttribution;
+      contentType = 'full_public_domain';
+
+      try {
+        db.prepare(`
+          INSERT INTO book_contents (book_id, content_type, source_attribution, chapters_json, total_words)
+          VALUES (?, 'full_public_domain', ?, ?, ?)
+          ON CONFLICT(book_id) DO UPDATE SET
+            content_type = 'full_public_domain',
+            source_attribution = excluded.source_attribution,
+            chapters_json = excluded.chapters_json,
+            total_words = excluded.total_words
+        `).run(id, sourceAttribution, JSON.stringify(chapters), totalWords);
+
+        const realPages = Math.max(20, Math.round(totalWords / 275));
+        db.prepare('UPDATE books SET page_count = ? WHERE id = ?').run(realPages, id);
+      } catch {
+        // Ephemeral read-only environments still stream cleanly without failing
+      }
+    }
+  }
+
   if (!Array.isArray(chapters) || chapters.length === 0) {
     chapters = [
       {
-        title: 'Edition Overview',
+        title: 'Opening Note',
         content: book.preview_text || book.description
       }
     ];

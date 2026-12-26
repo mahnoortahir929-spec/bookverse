@@ -19,10 +19,9 @@ export default function HomePage({ onSelectBook }) {
 
   const shelfOptions = [
     { slug: 'featured', name: 'Featured Collection', accent_color: '#967247' },
-    { slug: 'full-readable', name: 'Full Readable (101)', accent_color: '#365032' },
     ...categories
   ];
-  const isSpecialShelf = selectedShelfSlug === 'featured' || selectedShelfSlug === 'full-readable';
+  const isSpecialShelf = selectedShelfSlug === 'featured';
   const activeShelfIdx = Math.max(0, shelfOptions.findIndex((s) => s.slug === selectedShelfSlug));
   const activeShelf = shelfOptions[activeShelfIdx] || shelfOptions[0];
 
@@ -33,9 +32,7 @@ export default function HomePage({ onSelectBook }) {
       const params =
         slug === 'featured'
           ? { featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
-          : slug === 'full-readable'
-            ? { availability: 'full_public_domain', featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
-            : { category: slug, sort: 'featured', page: pageNum, limit: 40 };
+          : { category: slug, sort: 'featured', page: pageNum, limit: 40 };
       const data = await api.getBooks(params);
       setBooks((prev) => (append ? [...prev, ...(data.books || [])] : data.books || []));
       setTotalCount(data.total || 0);
@@ -88,24 +85,16 @@ export default function HomePage({ onSelectBook }) {
         <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.35rem' }}>
           <span className="eyebrow">
             {selectedShelfSlug === 'featured'
-              ? 'Archival Digital Library · 1,000 Volumes · 10 Collections'
-              : selectedShelfSlug === 'full-readable'
-                ? `${totalCount || 101} Complete Full-Text Books Ready to Read Inside BookVerse`
-                : `Room ${String(activeShelfIdx - 1).padStart(2, '0')} · ${activeShelf.book_count || 100} Curated Volumes`}
+              ? '1,000 Complete Readable Books · 10 Collections'
+              : `Room ${String(activeShelfIdx).padStart(2, '0')} · ${activeShelf.book_count || 100} Complete Readable Books`}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.35rem', fontSize: 'clamp(2.05rem, 3.8vw, 3.1rem)' }}>
-            {selectedShelfSlug === 'featured'
-              ? 'A Quiet Sanctuary for Readers'
-              : selectedShelfSlug === 'full-readable'
-                ? 'Full Readable Editions'
-                : activeShelf.name}
+            {selectedShelfSlug === 'featured' ? 'A Quiet Sanctuary for Readers' : activeShelf.name}
           </h1>
           <p className="page-subtitle" style={{ maxWidth: 640, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
             {selectedShelfSlug === 'featured'
-              ? 'Glide along our curved three-dimensional bookshelf. World-famous bestsellers and complete public-domain classics across ten rooms.'
-              : selectedShelfSlug === 'full-readable'
-                ? 'Read every chapter of 101 complete public-domain novels directly inside BookVerse — click Read Now on any volume.'
-                : activeShelf.description}
+              ? 'Every single volume in BookVerse is 100% readable in full right inside our digital reader — click Read Now on any book.'
+              : activeShelf.description}
           </p>
 
           {/* Horizontal Category Shelf Selector + Vertical Shelf Switch */}

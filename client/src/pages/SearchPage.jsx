@@ -68,7 +68,7 @@ export default function SearchPage({ onSelectBook }) {
         <span className="eyebrow">Global Catalog Search</span>
         <h1 className="page-title" style={{ marginTop: '0.45rem' }}>Search 1,000 Volumes</h1>
         <p className="page-subtitle" style={{ marginTop: '0.5rem' }}>
-          Find any book by title, author name, category, or subgenre.
+          Find any complete readable book by title, author name, category, or subgenre.
         </p>
       </div>
 
@@ -83,16 +83,10 @@ export default function SearchPage({ onSelectBook }) {
             className="bv-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Search e.g. Sherlock Holmes, Tolkien, Gothic Horror, Austen, Investing…"
+            placeholder="Search e.g. Sherlock Holmes, Dracula, Pride and Prejudice, Austen, Poe…"
             autoFocus
           />
         </div>
-        <select id="search-page-availability" name="availability" aria-label="Filter by availability" className="bv-select" value={availability} onChange={(e) => { setAvailability(e.target.value); setPage(1); }}>
-          <option value="all">All Availability</option>
-          <option value="full_public_domain">Full Public Domain</option>
-          <option value="open_library_lending">Open Library Lending</option>
-          <option value="authorized_preview">Authorized Preview</option>
-        </select>
       </div>
 
       {/* Category Facet Pills */}
@@ -166,7 +160,7 @@ export default function SearchPage({ onSelectBook }) {
                     Details
                   </button>
                   <Link to={`/read/${book.id}`} className="btn btn-primary btn-sm">
-                    <BookOpen size={13} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Read Preview'}
+                    <BookOpen size={13} /> Read Now
                   </Link>
                   <Link to={`/category/${book.category_slug}`} className="btn btn-ghost btn-sm" title={`Open ${book.category_name} shelf`}>
                     Shelf <ArrowRight size={13} />

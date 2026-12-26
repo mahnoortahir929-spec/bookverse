@@ -244,8 +244,8 @@ export default function ReaderPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: 'calc(100vh - 72px)', display: 'grid', placeItems: 'center', color: 'var(--ink-muted)' }}>
-        Opening volume…
+      <div style={{ minHeight: 'calc(100vh - 72px)', display: 'grid', placeItems: 'center', color: 'var(--ink-muted)', padding: '2rem', textAlign: 'center' }}>
+        Opening full volume for reading…
       </div>
     );
   }

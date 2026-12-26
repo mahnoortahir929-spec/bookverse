@@ -206,11 +206,7 @@ export default function BookDetailsModal({ book: initialBook, bookId, onClose })
               </p>
 
               <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--ink-muted)', fontStyle: 'italic' }}>
-                {book.reading_availability === 'full_public_domain'
-                  ? 'Complete public-domain edition available to read in full inside BookVerse.'
-                  : book.reading_availability === 'open_library_lending'
-                    ? 'Authorized preview available inside BookVerse, with official borrowing through Open Library.'
-                    : 'Copyrighted work — BookVerse provides verified bibliographic details and authorized preview excerpts only.'}
+                Complete public-domain edition available to read in full inside BookVerse.
               </p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.4rem' }}>
@@ -220,11 +216,7 @@ export default function BookDetailsModal({ book: initialBook, bookId, onClose })
                   onClick={onClose}
                 >
                   <BookOpen size={15} />
-                  {book.progress
-                    ? `Continue Reading · p. ${book.progress.current_page}`
-                    : book.reading_availability === 'full_public_domain'
-                      ? 'Read Now'
-                      : 'Read Preview'}
+                  {book.progress ? `Continue Reading · p. ${book.progress.current_page}` : 'Read Now'}
                 </Link>
 
                 <button

@@ -121,10 +121,7 @@ export default function CategoryPage({ onSelectBook }) {
         {/* Category Editorial Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.35rem' }}>
           <span className="eyebrow" style={{ color: categoryInfo?.accent_color || 'var(--accent-bronze)' }}>
-            Dedicated 3D Bookshelf · {totalCount} {totalCount === 1 ? 'Book' : 'Books'}
-            {!debouncedSearch && genre === 'all' && availability === 'all' && categoryInfo?.public_domain_count
-              ? ` · ${categoryInfo.public_domain_count} Full Public-Domain Editions`
-              : ''}
+            Dedicated 3D Bookshelf · {totalCount} Complete Readable {totalCount === 1 ? 'Book' : 'Books'}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.45rem' }}>{activeCategoryName}</h1>
           {categoryInfo?.description && (
@@ -150,14 +147,6 @@ export default function CategoryPage({ onSelectBook }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className={`shelf-pill ${availability === 'full_public_domain' ? 'active' : ''}`}
-              onClick={() => setAvailability(availability === 'full_public_domain' ? 'all' : 'full_public_domain')}
-              title="Show only complete books you can read fully inside BookVerse"
-            >
-              Full Readable Only
-            </button>
             <SlidersHorizontal size={14} color="var(--ink-muted)" />
 
             <select id="category-genre" name="genre" className="bv-select" value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Filter by subgenre">
@@ -167,13 +156,6 @@ export default function CategoryPage({ onSelectBook }) {
                   {g.genre} ({g.count})
                 </option>
               ))}
-            </select>
-
-            <select id="category-availability" name="availability" className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by reading availability">
-              <option value="all">All Availability</option>
-              <option value="full_public_domain">Full Public Domain</option>
-              <option value="open_library_lending">Open Library Lending</option>
-              <option value="authorized_preview">Authorized Preview</option>
             </select>
 
             <select id="category-sort" name="sort" className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort books">

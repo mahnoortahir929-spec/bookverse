@@ -71,10 +71,10 @@ export default function AllBooksPage({ onSelectBook }) {
     <div style={{ paddingTop: '2rem', paddingBottom: '2rem' }}>
       <div className="bv-container">
         <div style={{ textAlign: 'center', marginBottom: '1.3rem' }}>
-          <span className="eyebrow">The Complete Collection · {totalCount.toLocaleString()} Volumes Indexed</span>
+          <span className="eyebrow">The Complete Collection · {totalCount.toLocaleString()} Complete Readable Volumes</span>
           <h1 className="page-title" style={{ marginTop: '0.45rem' }}>All Books</h1>
           <p className="page-subtitle" style={{ maxWidth: 620, margin: '0.55rem auto 0' }}>
-            Explore all 1,000 books across 10 literary rooms on a single smooth, lazy-loaded curved 3D bookshelf.
+            Explore all 1,000 complete public-domain books across 10 literary rooms — every single volume is readable in full inside BookVerse.
           </p>
         </div>
 
@@ -93,14 +93,6 @@ export default function AllBooksPage({ onSelectBook }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className={`shelf-pill ${availability === 'full_public_domain' ? 'active' : ''}`}
-              onClick={() => setAvailability(availability === 'full_public_domain' ? 'all' : 'full_public_domain')}
-              title="Show only complete books you can read fully inside BookVerse"
-            >
-              Full Readable Only
-            </button>
             <SlidersHorizontal size={14} color="var(--ink-muted)" />
 
             <select id="all-books-category" name="category" className="bv-select" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
@@ -110,13 +102,6 @@ export default function AllBooksPage({ onSelectBook }) {
                   {cat.name} ({cat.book_count})
                 </option>
               ))}
-            </select>
-
-            <select id="all-books-availability" name="availability" className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by availability">
-              <option value="all">All Availability</option>
-              <option value="full_public_domain">Full Public Domain</option>
-              <option value="open_library_lending">Open Library Lending</option>
-              <option value="authorized_preview">Authorized Preview</option>
             </select>
 
             <select id="all-books-sort" name="sort" className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort collection">
