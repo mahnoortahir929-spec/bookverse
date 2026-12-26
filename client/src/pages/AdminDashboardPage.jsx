@@ -329,6 +329,9 @@ export default function AdminDashboardPage() {
         <div className="bv-input-icon-wrap">
           <Search size={15} />
           <input
+            id="admin-search"
+            name="search"
+            aria-label="Filter catalog"
             type="text"
             className="bv-input"
             value={search}
@@ -406,76 +409,76 @@ export default function AdminDashboardPage() {
       {modalOpen && (
         <div className="bv-modal-backdrop" onClick={() => setModalOpen(false)}>
           <div className="bv-modal-card" style={{ maxWidth: 680, padding: '2rem' }} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="icon-btn bv-modal-close" onClick={() => setModalOpen(false)}><X size={16} /></button>
+            <button type="button" className="icon-btn bv-modal-close" aria-label="Close modal" onClick={() => setModalOpen(false)}><X size={16} /></button>
             <h2 className="serif" style={{ fontSize: '1.9rem', margin: '0 0 1.25rem', fontWeight: 500 }}>
               {editingId ? 'Edit Book Metadata' : 'Add New Book'}
             </h2>
 
             <form onSubmit={handleSaveBook} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.9rem' }}>
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Title *</label>
-                <input className="bv-input" style={{ width: '100%' }} required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                <label htmlFor="admin-book-title" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Title *</label>
+                <input id="admin-book-title" name="title" className="bv-input" style={{ width: '100%' }} required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Author *</label>
-                <input className="bv-input" style={{ width: '100%' }} required value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+                <label htmlFor="admin-book-author" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Author *</label>
+                <input id="admin-book-author" name="author" className="bv-input" style={{ width: '100%' }} required value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Category *</label>
-                <select className="bv-select" style={{ width: '100%' }} required value={form.category_id} onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}>
+                <label htmlFor="admin-book-category" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Category *</label>
+                <select id="admin-book-category" name="category_id" className="bv-select" style={{ width: '100%' }} required value={form.category_id} onChange={(e) => setForm({ ...form, category_id: Number(e.target.value) })}>
                   {(stats?.categories || []).map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Genre / Subgenre</label>
-                <input className="bv-input" style={{ width: '100%' }} value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} />
+                <label htmlFor="admin-book-genre" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Genre / Subgenre</label>
+                <input id="admin-book-genre" name="genre" className="bv-input" style={{ width: '100%' }} value={form.genre} onChange={(e) => setForm({ ...form, genre: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Reading Availability</label>
-                <select className="bv-select" style={{ width: '100%' }} value={form.reading_availability} onChange={(e) => setForm({ ...form, reading_availability: e.target.value })}>
+                <label htmlFor="admin-book-availability" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Reading Availability</label>
+                <select id="admin-book-availability" name="reading_availability" className="bv-select" style={{ width: '100%' }} value={form.reading_availability} onChange={(e) => setForm({ ...form, reading_availability: e.target.value })}>
                   <option value="full_public_domain">Full Public Domain</option>
                   <option value="open_library_lending">Open Library Lending</option>
                   <option value="authorized_preview">Authorized Preview</option>
                 </select>
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Publication Year</label>
-                <input type="number" className="bv-input" style={{ width: '100%' }} value={form.publication_year} onChange={(e) => setForm({ ...form, publication_year: e.target.value })} />
+                <label htmlFor="admin-book-year" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Publication Year</label>
+                <input id="admin-book-year" name="publication_year" type="number" className="bv-input" style={{ width: '100%' }} value={form.publication_year} onChange={(e) => setForm({ ...form, publication_year: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Page Count</label>
-                <input type="number" className="bv-input" style={{ width: '100%' }} value={form.page_count} onChange={(e) => setForm({ ...form, page_count: e.target.value })} />
+                <label htmlFor="admin-book-pages" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Page Count</label>
+                <input id="admin-book-pages" name="page_count" type="number" className="bv-input" style={{ width: '100%' }} value={form.page_count} onChange={(e) => setForm({ ...form, page_count: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Language</label>
-                <input className="bv-input" style={{ width: '100%' }} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} />
+                <label htmlFor="admin-book-language" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Language</label>
+                <input id="admin-book-language" name="language" className="bv-input" style={{ width: '100%' }} value={form.language} onChange={(e) => setForm({ ...form, language: e.target.value })} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Sourced Rating (0–5, optional)</label>
-                <input type="number" step="0.01" min="0" max="5" className="bv-input" style={{ width: '100%' }} value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} placeholder="Leave empty if unsourced" />
+                <label htmlFor="admin-book-rating" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Sourced Rating (0–5, optional)</label>
+                <input id="admin-book-rating" name="rating" type="number" step="0.01" min="0" max="5" className="bv-input" style={{ width: '100%' }} value={form.rating} onChange={(e) => setForm({ ...form, rating: e.target.value })} placeholder="Leave empty if unsourced" />
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Cover Image URL or Upload *</label>
+                <label htmlFor="admin-book-cover" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Cover Image URL or Upload *</label>
                 <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-                  <input className="bv-input" style={{ flex: 1 }} required value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://covers.openlibrary.org/..." />
+                  <input id="admin-book-cover" name="cover_url" className="bv-input" style={{ flex: 1 }} required value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://covers.openlibrary.org/..." />
                   <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
                     <Upload size={13} /> {uploading ? 'Uploading…' : 'Upload File'}
-                    <input type="file" accept="image/*" hidden onChange={handleCoverUpload} />
+                    <input id="admin-book-cover-file" name="cover_file" type="file" accept="image/*" hidden onChange={handleCoverUpload} />
                   </label>
                 </div>
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Description *</label>
-                <textarea rows={3} className="bv-textarea" style={{ width: '100%' }} required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                <label htmlFor="admin-book-description" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Description *</label>
+                <textarea id="admin-book-description" name="description" rows={3} className="bv-textarea" style={{ width: '100%' }} required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>External Official Edition URL</label>
-                <input className="bv-input" style={{ width: '100%' }} value={form.external_read_url} onChange={(e) => setForm({ ...form, external_read_url: e.target.value })} placeholder="https://openlibrary.org/works/..." />
+                <label htmlFor="admin-book-external" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>External Official Edition URL</label>
+                <input id="admin-book-external" name="external_read_url" className="bv-input" style={{ width: '100%' }} value={form.external_read_url} onChange={(e) => setForm({ ...form, external_read_url: e.target.value })} placeholder="https://openlibrary.org/works/..." />
               </div>
 
               <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -502,19 +505,19 @@ export default function AdminDashboardPage() {
       {contentBook && (
         <div className="bv-modal-backdrop" onClick={() => setContentBook(null)}>
           <div className="bv-modal-card" style={{ maxWidth: 740, padding: '2rem' }} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="icon-btn bv-modal-close" onClick={() => setContentBook(null)}><X size={16} /></button>
+            <button type="button" className="icon-btn bv-modal-close" aria-label="Close content editor" onClick={() => setContentBook(null)}><X size={16} /></button>
             <h2 className="serif" style={{ fontSize: '1.85rem', margin: '0 0 0.25rem', fontWeight: 500 }}>Manage Reading Content</h2>
             <p style={{ margin: '0 0 1.2rem', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
               {contentBook.title} — separate multiple chapters with <code>---</code> on its own line, and start chapter headings with <code>## Title</code>.
             </p>
             <form onSubmit={handleSaveContent} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Source Attribution</label>
-                <input className="bv-input" style={{ width: '100%' }} value={contentSource} onChange={(e) => setContentSource(e.target.value)} />
+                <label htmlFor="admin-content-source" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Source Attribution</label>
+                <input id="admin-content-source" name="source_attribution" className="bv-input" style={{ width: '100%' }} value={contentSource} onChange={(e) => setContentSource(e.target.value)} />
               </div>
               <div>
-                <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Chapters / Authorized Preview Text</label>
-                <textarea rows={14} className="bv-textarea" style={{ width: '100%', fontFamily: 'var(--font-reader)', fontSize: '0.95rem' }} value={chaptersText} onChange={(e) => setChaptersText(e.target.value)} />
+                <label htmlFor="admin-content-chapters" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Chapters / Authorized Preview Text</label>
+                <textarea id="admin-content-chapters" name="chapters" rows={14} className="bv-textarea" style={{ width: '100%', fontFamily: 'var(--font-reader)', fontSize: '0.95rem' }} value={chaptersText} onChange={(e) => setChaptersText(e.target.value)} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setContentBook(null)}>Cancel</button>

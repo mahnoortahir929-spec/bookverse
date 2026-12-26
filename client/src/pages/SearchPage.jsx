@@ -76,6 +76,9 @@ export default function SearchPage({ onSelectBook }) {
         <div className="bv-input-icon-wrap">
           <Search size={16} />
           <input
+            id="search-page-input"
+            name="q"
+            aria-label="Search 1,000 volumes"
             type="text"
             className="bv-input"
             value={input}
@@ -84,7 +87,7 @@ export default function SearchPage({ onSelectBook }) {
             autoFocus
           />
         </div>
-        <select className="bv-select" value={availability} onChange={(e) => { setAvailability(e.target.value); setPage(1); }}>
+        <select id="search-page-availability" name="availability" aria-label="Filter by availability" className="bv-select" value={availability} onChange={(e) => { setAvailability(e.target.value); setPage(1); }}>
           <option value="all">All Availability</option>
           <option value="full_public_domain">Full Public Domain</option>
           <option value="open_library_lending">Open Library Lending</option>
@@ -163,7 +166,7 @@ export default function SearchPage({ onSelectBook }) {
                     Details
                   </button>
                   <Link to={`/read/${book.id}`} className="btn btn-primary btn-sm">
-                    <BookOpen size={13} /> Read
+                    <BookOpen size={13} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Preview'}
                   </Link>
                   <Link to={`/category/${book.category_slug}`} className="btn btn-ghost btn-sm" title={`Open ${book.category_name} shelf`}>
                     Shelf <ArrowRight size={13} />

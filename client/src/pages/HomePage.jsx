@@ -80,17 +80,17 @@ export default function HomePage({ onSelectBook }) {
   return (
     <div>
       {/* Minimal Editorial Hero + Curved 3D Bookshelf */}
-      <section style={{ paddingTop: '2.2rem', paddingBottom: '1rem', position: 'relative' }}>
-        <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.9rem' }}>
+      <section style={{ paddingTop: '1.15rem', paddingBottom: '1rem', position: 'relative' }}>
+        <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.35rem' }}>
           <span className="eyebrow">
             {selectedShelfSlug === 'featured'
               ? 'Archival Digital Library · 1,000 Volumes · 10 Collections'
               : `Room ${String(activeShelfIdx).padStart(2, '0')} · ${activeShelf.book_count || 100} Curated Volumes`}
           </span>
-          <h1 className="page-title" style={{ marginTop: '0.55rem' }}>
+          <h1 className="page-title" style={{ marginTop: '0.35rem', fontSize: 'clamp(2.05rem, 3.8vw, 3.1rem)' }}>
             {selectedShelfSlug === 'featured' ? 'A Quiet Sanctuary for Readers' : activeShelf.name}
           </h1>
-          <p className="page-subtitle" style={{ maxWidth: 600, margin: '0.6rem auto 0' }}>
+          <p className="page-subtitle" style={{ maxWidth: 620, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
             {selectedShelfSlug === 'featured'
               ? 'Glide along our curved three-dimensional bookshelf. Complete public-domain editions and curated volumes across ten distinct rooms.'
               : activeShelf.description}
@@ -102,8 +102,8 @@ export default function HomePage({ onSelectBook }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '0.65rem',
-              marginTop: '1.35rem',
+              gap: '0.55rem',
+              marginTop: '0.85rem',
               maxWidth: '100%'
             }}
           >

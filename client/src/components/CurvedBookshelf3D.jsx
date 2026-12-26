@@ -27,19 +27,19 @@ function computeSlotGeometry(offset, stageWidth) {
   }
 
   // Smooth parabolic arc sweeping gently backward and curving inward
-  const baseStep = compact ? 96 : tablet ? 132 : 162;
+  const baseStep = compact ? 104 : tablet ? 148 : 186;
   const xDist =
     abs === 1
-      ? baseStep * 1.18
+      ? baseStep * 1.28
       : abs === 2
-        ? baseStep * 2.12
+        ? baseStep * 2.26
         : abs === 3
-          ? baseStep * 2.9
+          ? baseStep * 3.04
           : abs === 4
-            ? baseStep * 3.55
+            ? baseStep * 3.68
             : abs === 5
-              ? baseStep * 4.08
-              : baseStep * 4.55;
+              ? baseStep * 4.2
+              : baseStep * 4.65;
 
   const z = -Math.pow(abs, 1.38) * (compact ? 68 : 88);
   const y = Math.pow(abs, 1.25) * (compact ? 4 : 6);
@@ -61,6 +61,7 @@ function computeSlotGeometry(offset, stageWidth) {
 export default function CurvedBookshelf3D({
   books = [],
   totalCount = 0,
+  indexOffset = 0,
   activeIndex = 0,
   onChangeIndex,
   onSelectBook,
@@ -447,7 +448,7 @@ export default function CurvedBookshelf3D({
               onBlur={() => setScrubberPreview(null)}
             />
             <span className="shelf-counter">
-              {clampedIndex + 1} / {effectiveTotal}
+              {(indexOffset + clampedIndex + 1).toLocaleString()} / {effectiveTotal.toLocaleString()}
               {loadingMore ? '…' : ''}
             </span>
           </div>

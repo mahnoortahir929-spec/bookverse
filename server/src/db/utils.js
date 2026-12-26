@@ -22,20 +22,41 @@ export function countWords(text = '') {
   return cleaned.split(/\s+/).length;
 }
 
+export function cleanChapterTitle(title = '') {
+  return String(title)
+    .replace(/\s+/g, ' ')
+    .replace(/\]+$/g, '')
+    .replace(/^\[+/g, '')
+    .replace(/\.\s*\]+$/g, '')
+    .replace(/\.+$/g, '')
+    .trim();
+}
+
+function cleanParagraphText(raw = '') {
+  return String(raw)
+    .replace(/\[(?:Illustration|Footnote|Transcriber'?s?\s+Note|Frontispiece|Portrait|Picture)[^\]]*\]/gi, '')
+    .replace(/\[\s*\]/g, '')
+    .replace(/\n/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function paginateChapters(chapters = [], wordsPerPage = 320) {
   const pages = [];
   let pageNumber = 1;
 
   for (let chapterIndex = 0; chapterIndex < chapters.length; chapterIndex++) {
     const chapter = chapters[chapterIndex];
-    const title = chapter.title || `Chapter ${chapterIndex + 1}`;
+    const title = cleanChapterTitle(chapter.title || `Chapter ${chapterIndex + 1}`) || `Chapter ${chapterIndex + 1}`;
     const rawContent = String(chapter.content || '').trim();
     if (!rawContent) continue;
 
     const paragraphs = rawContent
       .split(/\n{2,}/)
-      .map((p) => p.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim())
-      .filter(Boolean);
+      .map(cleanParagraphText)
+      .filter((p) => p && !/^[\[\]\s._-]+$/.test(p));
+
+    if (paragraphs.length === 0) continue;
 
     let buffer = [];
     let bufferWords = 0;

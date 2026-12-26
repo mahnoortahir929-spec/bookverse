@@ -15,6 +15,7 @@ export default function AllBooksPage({ onSelectBook }) {
   const [books, setBooks] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentBatchPage, setCurrentBatchPage] = useState(1);
+  const [sectionStartOffset, setSectionStartOffset] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -42,6 +43,7 @@ export default function AllBooksPage({ onSelectBook }) {
         setCurrentBatchPage(batchPage);
         if (!append) {
           const list = data.books || [];
+          setSectionStartOffset((batchPage - 1) * 40);
           setActiveIndex(list.length >= 7 ? 3 : Math.floor(list.length / 2));
         }
       } catch {
@@ -80,6 +82,8 @@ export default function AllBooksPage({ onSelectBook }) {
           <div className="bv-input-icon-wrap">
             <Search size={15} />
             <input
+              id="all-books-search"
+              name="search"
               type="text"
               className="bv-input"
               value={search}
@@ -91,7 +95,7 @@ export default function AllBooksPage({ onSelectBook }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <SlidersHorizontal size={14} color="var(--ink-muted)" />
 
-            <select className="bv-select" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
+            <select id="all-books-category" name="category" className="bv-select" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
               <option value="all">All 10 Categories</option>
               {categories.map((cat) => (
                 <option key={cat.slug} value={cat.slug}>
@@ -100,14 +104,14 @@ export default function AllBooksPage({ onSelectBook }) {
               ))}
             </select>
 
-            <select className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by availability">
+            <select id="all-books-availability" name="availability" className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by availability">
               <option value="all">All Availability</option>
               <option value="full_public_domain">Full Public Domain</option>
               <option value="open_library_lending">Open Library Lending</option>
               <option value="authorized_preview">Authorized Preview</option>
             </select>
 
-            <select className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort collection">
+            <select id="all-books-sort" name="sort" className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort collection">
               <option value="featured">Sort: Featured</option>
               <option value="title_asc">Title (A → Z)</option>
               <option value="author_asc">Author (A → Z)</option>
@@ -136,6 +140,8 @@ export default function AllBooksPage({ onSelectBook }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <span>Jump to section:</span>
               <select
+                id="all-books-jump"
+                name="jumpSection"
                 className="bv-select"
                 style={{ height: 30, fontSize: '0.74rem', padding: '0 0.6rem' }}
                 value={currentBatchPage}
@@ -160,6 +166,7 @@ export default function AllBooksPage({ onSelectBook }) {
       <CurvedBookshelf3D
         books={books}
         totalCount={totalCount}
+        indexOffset={sectionStartOffset}
         activeIndex={activeIndex}
         onChangeIndex={setActiveIndex}
         onSelectBook={onSelectBook}

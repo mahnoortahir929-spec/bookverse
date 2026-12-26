@@ -122,7 +122,9 @@ export default function CategoryPage({ onSelectBook }) {
         <div style={{ textAlign: 'center', marginBottom: '1.35rem' }}>
           <span className="eyebrow" style={{ color: categoryInfo?.accent_color || 'var(--accent-bronze)' }}>
             Dedicated 3D Bookshelf · {totalCount} {totalCount === 1 ? 'Book' : 'Books'}
-            {categoryInfo?.public_domain_count ? ` · ${categoryInfo.public_domain_count} Full Public-Domain Editions` : ''}
+            {!debouncedSearch && genre === 'all' && availability === 'all' && categoryInfo?.public_domain_count
+              ? ` · ${categoryInfo.public_domain_count} Full Public-Domain Editions`
+              : ''}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.45rem' }}>{activeCategoryName}</h1>
           {categoryInfo?.description && (
@@ -137,6 +139,8 @@ export default function CategoryPage({ onSelectBook }) {
           <div className="bv-input-icon-wrap">
             <Search size={15} />
             <input
+              id="category-search"
+              name="search"
               type="text"
               className="bv-input"
               value={search}
@@ -148,7 +152,7 @@ export default function CategoryPage({ onSelectBook }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
             <SlidersHorizontal size={14} color="var(--ink-muted)" />
 
-            <select className="bv-select" value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Filter by subgenre">
+            <select id="category-genre" name="genre" className="bv-select" value={genre} onChange={(e) => setGenre(e.target.value)} aria-label="Filter by subgenre">
               <option value="all">All Subgenres</option>
               {genres.map((g) => (
                 <option key={g.genre} value={g.genre}>
@@ -157,14 +161,14 @@ export default function CategoryPage({ onSelectBook }) {
               ))}
             </select>
 
-            <select className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by reading availability">
+            <select id="category-availability" name="availability" className="bv-select" value={availability} onChange={(e) => setAvailability(e.target.value)} aria-label="Filter by reading availability">
               <option value="all">All Availability</option>
               <option value="full_public_domain">Full Public Domain</option>
               <option value="open_library_lending">Open Library Lending</option>
               <option value="authorized_preview">Authorized Preview</option>
             </select>
 
-            <select className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort books">
+            <select id="category-sort" name="sort" className="bv-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort books">
               <option value="featured">Sort: Featured</option>
               <option value="title_asc">Title (A → Z)</option>
               <option value="title_desc">Title (Z → A)</option>

@@ -481,7 +481,7 @@ img {
 .shelf-stage-wrapper {
   position: relative;
   width: 100%;
-  height: 495px;
+  height: 445px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -544,8 +544,8 @@ img {
 
 .shelf-book-slot {
   position: absolute;
-  width: 222px;
-  height: 334px;
+  width: 210px;
+  height: 316px;
   transform-style: preserve-3d;
   cursor: pointer;
   will-change: transform, opacity;
@@ -772,12 +772,61 @@ img {
   align-items: center;
   gap: 0.45rem;
   overflow-x: auto;
-  padding: 0.25rem 0.5rem 0.5rem;
+  padding: 0.25rem 0.5rem 0.4rem;
   scrollbar-width: none;
 }
 
 .pill-strip::-webkit-scrollbar {
   display: none;
+}
+
+@media (min-width: 900px) {
+  .pill-strip {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+  }
+}
+
+@media (max-width: 899px) {
+  .pill-strip {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 28px), transparent 100%);
+  }
+}
+
+/* Reader theme & focus harmonization with top navbar */
+html[data-reader-theme="dark"] .bv-navbar {
+  background: rgba(22, 20, 18, 0.92);
+  border-bottom-color: rgba(234, 226, 211, 0.12);
+}
+
+html[data-reader-theme="dark"] .bv-logo,
+html[data-reader-theme="dark"] .bv-nav-link,
+html[data-reader-theme="dark"] .bv-nav-link:hover,
+html[data-reader-theme="dark"] .bv-nav-link.active,
+html[data-reader-theme="dark"] .bv-search-pill,
+html[data-reader-theme="dark"] .icon-btn {
+  color: #eae2d3;
+}
+
+html[data-reader-theme="dark"] .bv-search-pill,
+html[data-reader-theme="dark"] .icon-btn {
+  background: rgba(38, 34, 30, 0.85);
+  border-color: rgba(234, 226, 211, 0.16);
+}
+
+html[data-reader-theme="sepia"] .bv-navbar {
+  background: rgba(239, 227, 204, 0.92);
+  border-bottom-color: rgba(58, 43, 29, 0.14);
+}
+
+html[data-reader-focus="true"] .bv-navbar {
+  display: none;
+}
+
+html[data-reader-focus="true"] .app-main {
+  padding-top: 0;
 }
 
 .shelf-pill {
@@ -936,7 +985,7 @@ img {
     display: inline-flex;
   }
   .shelf-stage-wrapper {
-    height: 430px;
+    height: 400px;
   }
   .shelf-book-slot {
     width: 186px;
@@ -956,7 +1005,7 @@ img {
     display: none;
   }
   .shelf-stage-wrapper {
-    height: 380px;
+    height: 355px;
   }
   .shelf-book-slot {
     width: 162px;

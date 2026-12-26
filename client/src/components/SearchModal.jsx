@@ -73,6 +73,9 @@ export default function SearchModal({ open, onClose, onSelectBook }) {
           <Search size={19} color="var(--accent-bronze)" />
           <input
             ref={inputRef}
+            id="global-search-modal-input"
+            name="search"
+            aria-label="Search 1,000 books"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search 1,000 books by title, author, category, or genre…"
@@ -152,7 +155,7 @@ export default function SearchModal({ open, onClose, onSelectBook }) {
                       onClose?.();
                     }}
                   >
-                    <BookOpen size={12} /> Read
+                    <BookOpen size={12} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Preview'}
                   </Link>
                 </div>
               );

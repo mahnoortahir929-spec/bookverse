@@ -13,10 +13,22 @@ import {
   ExternalLink,
   Minus,
   Plus,
-  Trash2
+  Trash2,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../services/api.js';
+
+function renderFormattedParagraph(text) {
+  const parts = String(text || '').split(/(_[^_]+_)/g);
+  return parts.map((part, idx) => {
+    if (part.length > 2 && part.startsWith('_') && part.endsWith('_')) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    return part;
+  });
+}
 
 const THEMES = {
   light: {
@@ -60,10 +72,27 @@ export default function ReaderPage() {
   const [theme, setTheme] = useState(user?.preferences?.theme || 'light');
 
   const [drawerOpen, setDrawerOpen] = useState(null); // 'toc' | 'bookmarks' | null
+  const [focusMode, setFocusMode] = useState(false);
   const [bookmarks, setBookmarks] = useState([]);
   const [bookmarkNote, setBookmarkNote] = useState('');
   const [saveStatus, setSaveStatus] = useState('');
   const saveTimerRef = useRef(null);
+
+  // Harmonize top navbar with reader theme & focus mode
+  useEffect(() => {
+    document.documentElement.dataset.readerTheme = theme;
+    return () => {
+      delete document.documentElement.dataset.readerTheme;
+    };
+  }, [theme]);
+
+  useEffect(() => {
+    if (focusMode) document.documentElement.dataset.readerFocus = 'true';
+    else delete document.documentElement.dataset.readerFocus;
+    return () => {
+      delete document.documentElement.dataset.readerFocus;
+    };
+  }, [focusMode]);
 
   // Sync reader prefs from user profile when loaded
   useEffect(() => {
@@ -197,6 +226,8 @@ export default function ReaderPage() {
   const palette = THEMES[theme] || THEMES.light;
   const pageData = content?.pages?.[currentPage - 1] || null;
   const progressPct = Math.round((currentPage / totalPages) * 1000) / 10;
+  const chapterOneEntry = (content?.toc || []).find((entry) => /^chapter\s+(?:i|1|one)\b/i.test(entry.title));
+  const showJumpToChapterOne = chapterOneEntry && chapterOneEntry.startPage > 1 && currentPage < chapterOneEntry.startPage;
 
   if (loading) {
     return (
@@ -228,7 +259,7 @@ export default function ReaderPage() {
       }}
     >
       {/* Top Progress Hairline */}
-      <div style={{ position: 'sticky', top: 'var(--nav-height)', zIndex: 40, height: 3, background: palette.border }}>
+      <div style={{ position: 'sticky', top: focusMode ? 0 : 'var(--nav-height)', zIndex: 40, height: 3, background: palette.border }}>
         <div
           style={{
             height: '100%',
@@ -243,7 +274,7 @@ export default function ReaderPage() {
       <div
         style={{
           position: 'sticky',
-          top: 'calc(var(--nav-height) + 3px)',
+          top: focusMode ? '3px' : 'calc(var(--nav-height) + 3px)',
           zIndex: 35,
           background: palette.bg,
           borderBottom: `1px solid ${palette.border}`,
@@ -354,6 +385,16 @@ export default function ReaderPage() {
               <Bookmark size={13} fill={currentBookmark ? 'currentColor' : 'none'} />
               {currentBookmark ? 'Bookmarked' : 'Bookmark'}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setFocusMode((v) => !v)}
+              title={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
+              aria-label={focusMode ? 'Exit focus mode' : 'Enter focus mode'}
+              style={{ width: 32, height: 32, borderRadius: 8, border: `1px solid ${focusMode ? palette.accent : palette.border}`, background: focusMode ? palette.accent : 'transparent', color: focusMode ? '#fff' : palette.ink, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+            >
+              {focusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            </button>
           </div>
         </div>
       </div>
@@ -394,7 +435,31 @@ export default function ReaderPage() {
               }}
             >
               <span>{content.content_type === 'full_public_domain' ? 'Public Domain Full Edition' : 'Authorized Preview'}</span>
-              <span>{pageData?.chapterTitle}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
+                {showJumpToChapterOne && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(chapterOneEntry.startPage);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    style={{
+                      padding: '0.2rem 0.6rem',
+                      borderRadius: 999,
+                      border: `1px solid ${palette.accent}`,
+                      background: 'transparent',
+                      color: palette.accent,
+                      fontSize: '0.65rem',
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Jump to Chapter I →
+                  </button>
+                )}
+                <span>{pageData?.chapterTitle}</span>
+              </span>
             </div>
 
             {pageData?.isChapterStart && (
@@ -430,7 +495,7 @@ export default function ReaderPage() {
                     hyphens: 'auto'
                   }}
                 >
-                  {para}
+                  {renderFormattedParagraph(para)}
                 </p>
               ))}
             </div>
@@ -571,7 +636,7 @@ export default function ReaderPage() {
               <h3 className="serif" style={{ fontSize: '1.5rem', margin: 0 }}>
                 {drawerOpen === 'toc' ? 'Table of Contents' : 'Page Bookmarks'}
               </h3>
-              <button type="button" className="icon-btn" onClick={() => setDrawerOpen(null)} style={{ width: 32, height: 32 }}>
+              <button type="button" className="icon-btn" aria-label="Close drawer" onClick={() => setDrawerOpen(null)} style={{ width: 32, height: 32 }}>
                 <X size={15} />
               </button>
             </div>
@@ -618,6 +683,9 @@ export default function ReaderPage() {
                   <>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <input
+                        id="reader-bookmark-note"
+                        name="bookmarkNote"
+                        aria-label="Bookmark note"
                         className="bv-input"
                         style={{ flex: 1, background: palette.bg, color: palette.ink, borderColor: palette.border }}
                         placeholder="Optional note for this page…"

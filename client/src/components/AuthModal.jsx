@@ -88,17 +88,17 @@ export default function AuthModal() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
           {mode === 'register' && (
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Full Name</label>
-              <input className="bv-input" style={{ width: '100%' }} value={name} onChange={(e) => setName(e.target.value)} required placeholder="Clara Bennett" />
+              <label htmlFor="auth-name" style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Full Name</label>
+              <input id="auth-name" name="name" autoComplete="name" className="bv-input" style={{ width: '100%' }} value={name} onChange={(e) => setName(e.target.value)} required placeholder="Clara Bennett" />
             </div>
           )}
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Email Address</label>
-            <input type="email" className="bv-input" style={{ width: '100%' }} value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
+            <label htmlFor="auth-email" style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Email Address</label>
+            <input id="auth-email" name="email" type="email" autoComplete="email" className="bv-input" style={{ width: '100%' }} value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Password</label>
-            <input type="password" className="bv-input" style={{ width: '100%' }} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="••••••••" />
+            <label htmlFor="auth-password" style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-secondary)', marginBottom: '0.3rem' }}>Password</label>
+            <input id="auth-password" name="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} className="bv-input" style={{ width: '100%' }} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="••••••••" />
           </div>
 
           {error && (
