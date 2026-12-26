@@ -28,8 +28,11 @@ app.use(compression());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+const isVercel = Boolean(process.env.VERCEL);
 const uploadsDir = path.resolve(__dirname, '../uploads');
-fs.mkdirSync(path.join(uploadsDir, 'covers'), { recursive: true });
+if (!isVercel) {
+  fs.mkdirSync(path.join(uploadsDir, 'covers'), { recursive: true });
+}
 app.use('/uploads', express.static(uploadsDir, { maxAge: '7d' }));
 
 app.get('/api/health', (_req, res) => {
@@ -64,7 +67,11 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 400).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  const totalBooks = db.prepare('SELECT COUNT(*) AS c FROM books').get().c;
-  console.log(`BookVerse API running on http://0.0.0.0:${PORT} (${totalBooks} books indexed)`);
-});
+if (!isVercel) {
+  app.listen(PORT, '0.0.0.0', () => {
+    const totalBooks = db.prepare('SELECT COUNT(*) AS c FROM books').get().c;
+    console.log(`BookVerse API running on http://0.0.0.0:${PORT} (${totalBooks} books indexed)`);
+  });
+}
+
+export default app;

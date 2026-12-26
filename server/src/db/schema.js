@@ -1,7 +1,10 @@
-export function applySchema(db) {
+export function applySchema(db, { isVercel = false } = {}) {
+  if (!isVercel) {
+    db.exec('PRAGMA journal_mode = WAL;');
+  }
+
   db.exec(`
     PRAGMA foreign_keys = ON;
-    PRAGMA journal_mode = WAL;
 
     CREATE TABLE IF NOT EXISTS categories (
       id INTEGER PRIMARY KEY AUTOINCREMENT,

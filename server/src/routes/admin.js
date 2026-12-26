@@ -9,18 +9,24 @@ import { normalizeTitle, countWords } from '../db/utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const isVercel = Boolean(process.env.VERCEL);
 const UPLOAD_DIR = path.resolve(__dirname, '../../uploads/covers');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
-    const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext) ? ext : '.jpg';
-    const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}${safeExt}`;
-    cb(null, unique);
-  }
-});
+if (!isVercel) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
+
+const storage = isVercel
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, UPLOAD_DIR),
+      filename: (_req, file, cb) => {
+        const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+        const safeExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(ext) ? ext : '.jpg';
+        const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}${safeExt}`;
+        cb(null, unique);
+      }
+    });
 
 const upload = multer({
   storage,
@@ -71,7 +77,14 @@ router.post('/upload-cover', upload.single('cover'), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No cover image file uploaded.' });
   }
-  res.status(201).json({
+  if (isVercel && req.file.buffer) {
+    const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    return res.status(201).json({
+      coverUrl: dataUrl,
+      filename: req.file.originalname || 'cover'
+    });
+  }
+  return res.status(201).json({
     coverUrl: `/uploads/covers/${req.file.filename}`,
     filename: req.file.filename
   });
