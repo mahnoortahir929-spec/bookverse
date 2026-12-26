@@ -155,7 +155,7 @@ export default function SearchModal({ open, onClose, onSelectBook }) {
                       onClose?.();
                     }}
                   >
-                    <BookOpen size={12} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Preview'}
+                    <BookOpen size={12} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Read Preview'}
                   </Link>
                 </div>
               );

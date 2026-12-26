@@ -93,6 +93,14 @@ export default function AllBooksPage({ onSelectBook }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`shelf-pill ${availability === 'full_public_domain' ? 'active' : ''}`}
+              onClick={() => setAvailability(availability === 'full_public_domain' ? 'all' : 'full_public_domain')}
+              title="Show only complete books you can read fully inside BookVerse"
+            >
+              Full Readable Only
+            </button>
             <SlidersHorizontal size={14} color="var(--ink-muted)" />
 
             <select id="all-books-category" name="category" className="bv-select" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">

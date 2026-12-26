@@ -166,7 +166,7 @@ export default function SearchPage({ onSelectBook }) {
                     Details
                   </button>
                   <Link to={`/read/${book.id}`} className="btn btn-primary btn-sm">
-                    <BookOpen size={13} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Preview'}
+                    <BookOpen size={13} /> {book.reading_availability === 'full_public_domain' ? 'Read Now' : 'Read Preview'}
                   </Link>
                   <Link to={`/category/${book.category_slug}`} className="btn btn-ghost btn-sm" title={`Open ${book.category_name} shelf`}>
                     Shelf <ArrowRight size={13} />

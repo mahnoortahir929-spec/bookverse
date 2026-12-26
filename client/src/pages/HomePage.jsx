@@ -18,7 +18,7 @@ export default function HomePage({ onSelectBook }) {
   const [continueList, setContinueList] = useState([]);
 
   const shelfOptions = [
-    { slug: 'featured', name: 'Featured Collection', accent_color: '#967247' },
+    { slug: 'featured', name: 'Full Readable Books', accent_color: '#365032' },
     ...categories
   ];
   const activeShelfIdx = Math.max(0, shelfOptions.findIndex((s) => s.slug === selectedShelfSlug));
@@ -30,7 +30,7 @@ export default function HomePage({ onSelectBook }) {
     try {
       const params =
         slug === 'featured'
-          ? { featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
+          ? { availability: 'full_public_domain', featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
           : { category: slug, sort: 'featured', page: pageNum, limit: 40 };
       const data = await api.getBooks(params);
       setBooks((prev) => (append ? [...prev, ...(data.books || [])] : data.books || []));
@@ -84,15 +84,15 @@ export default function HomePage({ onSelectBook }) {
         <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.35rem' }}>
           <span className="eyebrow">
             {selectedShelfSlug === 'featured'
-              ? 'Archival Digital Library · 1,000 Volumes · 10 Collections'
+              ? `${totalCount || 100} Complete Full-Text Books Ready to Read · 1,000 Total Catalog`
               : `Room ${String(activeShelfIdx).padStart(2, '0')} · ${activeShelf.book_count || 100} Curated Volumes`}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.35rem', fontSize: 'clamp(2.05rem, 3.8vw, 3.1rem)' }}>
             {selectedShelfSlug === 'featured' ? 'A Quiet Sanctuary for Readers' : activeShelf.name}
           </h1>
-          <p className="page-subtitle" style={{ maxWidth: 620, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
+          <p className="page-subtitle" style={{ maxWidth: 640, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
             {selectedShelfSlug === 'featured'
-              ? 'Glide along our curved three-dimensional bookshelf. Complete public-domain editions and curated volumes across ten distinct rooms.'
+              ? 'Read complete books directly inside BookVerse — click Read Now on any volume across all ten rooms.'
               : activeShelf.description}
           </p>
 

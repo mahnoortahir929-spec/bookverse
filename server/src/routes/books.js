@@ -6,7 +6,7 @@ import { paginateChapters } from '../db/utils.js';
 const router = express.Router();
 
 const SORT_MAP = {
-  featured: "CASE WHEN b.is_featured = 2 THEN 0 WHEN b.reading_availability = 'full_public_domain' THEN 1 WHEN b.is_featured = 1 THEN 2 ELSE 3 END ASC, (b.rating IS NOT NULL) DESC, b.rating DESC, b.id ASC",
+  featured: "CASE WHEN b.reading_availability = 'full_public_domain' THEN 0 WHEN b.is_featured = 2 THEN 1 WHEN b.is_featured = 1 THEN 2 ELSE 3 END ASC, (b.rating IS NOT NULL) DESC, b.rating DESC, b.id ASC",
   title_asc: 'LOWER(b.title) ASC',
   title_desc: 'LOWER(b.title) DESC',
   author_asc: 'LOWER(b.author) ASC, LOWER(b.title) ASC',
@@ -156,14 +156,14 @@ router.get('/', (req, res) => {
     .prepare(`SELECT COUNT(*) AS c FROM books b JOIN categories c ON c.id = b.category_id ${whereSql}`)
     .get(...params).c;
 
-  // For the Homepage featured showcase, interleave world-famous books across all 10 categories
+  // For the Homepage featured showcase, interleave FULL READABLE books across all 10 categories first!
   let effectiveOrder = SORT_MAP[sortKey];
   if (featured && sortKey === 'featured' && !category) {
     effectiveOrder = `
       ROW_NUMBER() OVER (
         PARTITION BY b.category_id
         ORDER BY
-          CASE WHEN b.is_featured = 2 THEN 0 WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 2 END ASC,
+          CASE WHEN b.reading_availability = 'full_public_domain' THEN 0 WHEN b.is_featured = 2 THEN 1 ELSE 2 END ASC,
           (b.rating IS NOT NULL) DESC,
           b.rating DESC,
           b.id ASC

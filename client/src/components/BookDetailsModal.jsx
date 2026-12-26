@@ -237,7 +237,7 @@ export default function BookDetailsModal({ book: initialBook, bookId, onClose })
                     ? `Continue Reading · p. ${book.progress.current_page}`
                     : book.reading_availability === 'full_public_domain'
                       ? 'Read Now'
-                      : 'Open Preview'}
+                      : 'Read Preview'}
                 </Link>
 
                 <button

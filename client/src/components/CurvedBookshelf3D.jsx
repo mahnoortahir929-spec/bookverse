@@ -404,7 +404,7 @@ export default function CurvedBookshelf3D({
             <div className="shelf-caption-actions">
               <Link to={`/read/${activeBook.id}`} className="btn btn-primary">
                 <BookOpen size={15} strokeWidth={1.7} />
-                {activeBook.reading_availability === 'full_public_domain' ? 'Read Now' : 'Open Preview'}
+                {activeBook.reading_availability === 'full_public_domain' ? 'Read Now' : 'Read Preview'}
               </Link>
               <button
                 type="button"
