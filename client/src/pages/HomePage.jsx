@@ -18,9 +18,11 @@ export default function HomePage({ onSelectBook }) {
   const [continueList, setContinueList] = useState([]);
 
   const shelfOptions = [
-    { slug: 'featured', name: 'Full Readable Books', accent_color: '#365032' },
+    { slug: 'featured', name: 'Featured Collection', accent_color: '#967247' },
+    { slug: 'full-readable', name: 'Full Readable (101)', accent_color: '#365032' },
     ...categories
   ];
+  const isSpecialShelf = selectedShelfSlug === 'featured' || selectedShelfSlug === 'full-readable';
   const activeShelfIdx = Math.max(0, shelfOptions.findIndex((s) => s.slug === selectedShelfSlug));
   const activeShelf = shelfOptions[activeShelfIdx] || shelfOptions[0];
 
@@ -30,8 +32,10 @@ export default function HomePage({ onSelectBook }) {
     try {
       const params =
         slug === 'featured'
-          ? { availability: 'full_public_domain', featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
-          : { category: slug, sort: 'featured', page: pageNum, limit: 40 };
+          ? { featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
+          : slug === 'full-readable'
+            ? { availability: 'full_public_domain', featured: 'true', sort: 'featured', page: pageNum, limit: 40 }
+            : { category: slug, sort: 'featured', page: pageNum, limit: 40 };
       const data = await api.getBooks(params);
       setBooks((prev) => (append ? [...prev, ...(data.books || [])] : data.books || []));
       setTotalCount(data.total || 0);
@@ -84,16 +88,24 @@ export default function HomePage({ onSelectBook }) {
         <div className="bv-container" style={{ textAlign: 'center', marginBottom: '0.35rem' }}>
           <span className="eyebrow">
             {selectedShelfSlug === 'featured'
-              ? `${totalCount || 100} Complete Full-Text Books Ready to Read · 1,000 Total Catalog`
-              : `Room ${String(activeShelfIdx).padStart(2, '0')} · ${activeShelf.book_count || 100} Curated Volumes`}
+              ? 'Archival Digital Library · 1,000 Volumes · 10 Collections'
+              : selectedShelfSlug === 'full-readable'
+                ? `${totalCount || 101} Complete Full-Text Books Ready to Read Inside BookVerse`
+                : `Room ${String(activeShelfIdx - 1).padStart(2, '0')} · ${activeShelf.book_count || 100} Curated Volumes`}
           </span>
           <h1 className="page-title" style={{ marginTop: '0.35rem', fontSize: 'clamp(2.05rem, 3.8vw, 3.1rem)' }}>
-            {selectedShelfSlug === 'featured' ? 'A Quiet Sanctuary for Readers' : activeShelf.name}
+            {selectedShelfSlug === 'featured'
+              ? 'A Quiet Sanctuary for Readers'
+              : selectedShelfSlug === 'full-readable'
+                ? 'Full Readable Editions'
+                : activeShelf.name}
           </h1>
           <p className="page-subtitle" style={{ maxWidth: 640, margin: '0.35rem auto 0', fontSize: '0.9rem' }}>
             {selectedShelfSlug === 'featured'
-              ? 'Read complete books directly inside BookVerse — click Read Now on any volume across all ten rooms.'
-              : activeShelf.description}
+              ? 'Glide along our curved three-dimensional bookshelf. World-famous bestsellers and complete public-domain classics across ten rooms.'
+              : selectedShelfSlug === 'full-readable'
+                ? 'Read every chapter of 101 complete public-domain novels directly inside BookVerse — click Read Now on any volume.'
+                : activeShelf.description}
           </p>
 
           {/* Horizontal Category Shelf Selector + Vertical Shelf Switch */}
@@ -164,10 +176,10 @@ export default function HomePage({ onSelectBook }) {
           loading={loading}
           onVerticalPrev={() => switchShelfVertical(-1)}
           onVerticalNext={() => switchShelfVertical(1)}
-          showCategoryBadge={selectedShelfSlug === 'featured'}
+          showCategoryBadge={isSpecialShelf}
         />
 
-        {selectedShelfSlug !== 'featured' && (
+        {!isSpecialShelf && (
           <div style={{ textAlign: 'center', marginTop: '0.75rem' }}>
             <Link to={`/category/${selectedShelfSlug}`} className="btn btn-outline btn-sm">
               Enter dedicated {activeShelf.name} room <ArrowRight size={13} />
