@@ -156,25 +156,91 @@ router.get('/', (req, res) => {
     .prepare(`SELECT COUNT(*) AS c FROM books b JOIN categories c ON c.id = b.category_id ${whereSql}`)
     .get(...params).c;
 
-  // For the Homepage featured showcase, interleave famous & popular bestsellers across all 10 categories first
-  let effectiveOrder = SORT_MAP[sortKey];
-  if (featured && sortKey === 'featured' && !category) {
-    effectiveOrder = `
-      ROW_NUMBER() OVER (
-        PARTITION BY b.category_id
-        ORDER BY
-          CASE WHEN b.is_featured = 2 AND b.reading_availability != 'full_public_domain' THEN 0 WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 2 END ASC,
-          (b.rating IS NOT NULL) DESC,
-          b.rating DESC,
-          b.id ASC
-      ) ASC,
-      c.display_order ASC
-    `;
+  // For default featured browsing (when no availability filter is set), alternate
+  // famous bestsellers and complete full-text Read Now books 1-for-1 so both are
+  // immediately visible — and index 3 (the center book on load) is always Read Now!
+  let books;
+  if (sortKey === 'featured' && !availability) {
+    if (featured && !category) {
+      books = db
+        .prepare(`
+          WITH ranked_in_bucket_cat AS (
+            SELECT b.id, b.book_uid, b.open_library_key, b.gutenberg_id, b.title, b.author,
+                   b.category_id, c.slug AS category_slug, c.name AS category_name, c.accent_color AS category_color,
+                   b.genre, b.cover_url, b.description, b.publication_year, b.language,
+                   b.page_count, b.rating, b.reading_availability, b.preview_text,
+                   b.external_read_url, b.is_featured, b.created_at, b.updated_at,
+                   c.display_order,
+                   CASE WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 0 END AS is_pd,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY (b.reading_availability = 'full_public_domain'), b.category_id
+                     ORDER BY
+                       (b.is_featured = 2) DESC,
+                       (b.rating IS NOT NULL) DESC,
+                       b.rating DESC,
+                       b.id ASC
+                   ) AS cat_rn
+            FROM books b
+            JOIN categories c ON c.id = b.category_id
+            ${whereSql}
+          ),
+          alternated AS (
+            SELECT *,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY is_pd
+                     ORDER BY cat_rn ASC, display_order ASC
+                   ) AS bucket_rn
+            FROM ranked_in_bucket_cat
+          )
+          SELECT id, book_uid, open_library_key, gutenberg_id, title, author,
+                 category_id, category_slug, category_name, category_color,
+                 genre, cover_url, description, publication_year, language,
+                 page_count, rating, reading_availability, preview_text,
+                 external_read_url, is_featured, created_at, updated_at
+          FROM alternated
+          ORDER BY (bucket_rn * 2 + is_pd) ASC, is_pd ASC
+          LIMIT ? OFFSET ?
+        `)
+        .all(...params, limit, offset);
+    } else {
+      books = db
+        .prepare(`
+          WITH bucketed AS (
+            SELECT b.id, b.book_uid, b.open_library_key, b.gutenberg_id, b.title, b.author,
+                   b.category_id, c.slug AS category_slug, c.name AS category_name, c.accent_color AS category_color,
+                   b.genre, b.cover_url, b.description, b.publication_year, b.language,
+                   b.page_count, b.rating, b.reading_availability, b.preview_text,
+                   b.external_read_url, b.is_featured, b.created_at, b.updated_at,
+                   CASE WHEN b.reading_availability = 'full_public_domain' THEN 1 ELSE 0 END AS is_pd,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY (b.reading_availability = 'full_public_domain')
+                     ORDER BY
+                       (b.is_featured = 2) DESC,
+                       (b.is_featured = 1) DESC,
+                       (b.rating IS NOT NULL) DESC,
+                       b.rating DESC,
+                       b.id ASC
+                   ) AS bucket_rn
+            FROM books b
+            JOIN categories c ON c.id = b.category_id
+            ${whereSql}
+          )
+          SELECT id, book_uid, open_library_key, gutenberg_id, title, author,
+                 category_id, category_slug, category_name, category_color,
+                 genre, cover_url, description, publication_year, language,
+                 page_count, rating, reading_availability, preview_text,
+                 external_read_url, is_featured, created_at, updated_at
+          FROM bucketed
+          ORDER BY (bucket_rn * 2 + is_pd) ASC, is_pd ASC
+          LIMIT ? OFFSET ?
+        `)
+        .all(...params, limit, offset);
+    }
+  } else {
+    books = db
+      .prepare(`${BASE_SELECT} ${whereSql} ORDER BY ${SORT_MAP[sortKey]} LIMIT ? OFFSET ?`)
+      .all(...params, limit, offset);
   }
-
-  const books = db
-    .prepare(`${BASE_SELECT} ${whereSql} ORDER BY ${effectiveOrder} LIMIT ? OFFSET ?`)
-    .all(...params, limit, offset);
 
   return res.json({
     books,

@@ -76,6 +76,7 @@ export default function ReaderPage() {
   const [bookmarks, setBookmarks] = useState([]);
   const [bookmarkNote, setBookmarkNote] = useState('');
   const [saveStatus, setSaveStatus] = useState('');
+  const [relatedFullBooks, setRelatedFullBooks] = useState([]);
   const saveTimerRef = useRef(null);
 
   // Harmonize top navbar with reader theme & focus mode
@@ -135,6 +136,18 @@ export default function ReaderPage() {
       cancelled = true;
     };
   }, [id, searchParams, user?.id]);
+
+  // Fetch same-category complete readable books when viewing an authorized preview
+  useEffect(() => {
+    if (!book || !content || content.content_type === 'full_public_domain') {
+      setRelatedFullBooks([]);
+      return;
+    }
+    api
+      .getBooks({ category: book.category_slug, availability: 'full_public_domain', limit: 3 })
+      .then((res) => setRelatedFullBooks((res.books || []).filter((b) => b.id !== book.id).slice(0, 3)))
+      .catch(() => setRelatedFullBooks([]));
+  }, [book?.id, book?.category_slug, content?.content_type]);
 
   // Auto-save reading progress on page change (debounced)
   const totalPages = Math.max(1, content?.totalPages || 1);
@@ -527,6 +540,55 @@ export default function ReaderPage() {
                 >
                   Open Official Edition <ExternalLink size={12} />
                 </a>
+              </div>
+            )}
+
+            {/* Direct Read Now Suggestions in the Same Category */}
+            {content.content_type !== 'full_public_domain' && relatedFullBooks.length > 0 && (
+              <div
+                style={{
+                  marginTop: '1.25rem',
+                  padding: '1.25rem 1.35rem',
+                  borderRadius: 12,
+                  border: `1px solid ${palette.border}`,
+                  background: palette.bg
+                }}
+              >
+                <div style={{ fontSize: '0.7rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: palette.accent, fontWeight: 600, marginBottom: '0.85rem' }}>
+                  Read Complete Books in {book.category_name} Right Here
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  {relatedFullBooks.map((rb) => (
+                    <div
+                      key={rb.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                        paddingBottom: '0.55rem',
+                        borderBottom: `1px solid ${palette.border}`
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div className="serif" style={{ fontSize: '1.15rem', fontWeight: 600, color: palette.ink }}>
+                          {rb.title}
+                        </div>
+                        <div style={{ fontSize: '0.74rem', color: palette.muted }}>
+                          by {rb.author}{rb.page_count ? ` · ${rb.page_count} pp.` : ''}
+                        </div>
+                      </div>
+                      <Link
+                        to={`/read/${rb.id}`}
+                        className="btn btn-primary btn-sm"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      >
+                        <BookOpen size={12} /> Read Now
+                      </Link>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
