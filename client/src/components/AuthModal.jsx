@@ -47,7 +47,7 @@ export default function AuthModal() {
 
   return (
     <div className="bv-modal-backdrop" onClick={() => setAuthModalOpen(false)}>
-      <div className="bv-modal-card" style={{ maxWidth: 460, padding: '2.25rem' }} onClick={(e) => e.stopPropagation()}>
+      <div className="bv-modal-card" style={{ maxWidth: 460, padding: 'clamp(1.4rem, 5vw, 2.25rem)' }} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="icon-btn bv-modal-close" onClick={() => setAuthModalOpen(false)} aria-label="Close">
           <X size={17} />
         </button>

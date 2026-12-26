@@ -54,7 +54,7 @@ export default function SearchModal({ open, onClose, onSelectBook }) {
   };
 
   return (
-    <div className="bv-modal-backdrop" onClick={onClose} style={{ alignItems: 'flex-start', paddingTop: '10vh' }}>
+    <div className="bv-modal-backdrop" onClick={onClose} style={{ alignItems: 'flex-start', paddingTop: 'min(10vh, 72px)' }}>
       <div
         className="bv-modal-card"
         style={{ maxWidth: 680, overflow: 'hidden' }}

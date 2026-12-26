@@ -51,19 +51,7 @@ export default function ProfilePage() {
 
   return (
     <div className="bv-container" style={{ paddingTop: '2.6rem', paddingBottom: '4rem', maxWidth: 820 }}>
-      <div
-        style={{
-          padding: '2.2rem',
-          borderRadius: 20,
-          border: '1px solid var(--border-hairline)',
-          background: 'rgba(251, 249, 244, 0.88)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '1.5rem'
-        }}
-      >
+      <div className="bv-profile-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
           <div
             style={{

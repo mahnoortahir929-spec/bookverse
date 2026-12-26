@@ -11,23 +11,24 @@ const WINDOW_RADIUS = 6; // Renders at most 13 books simultaneously (center ± 6
 function computeSlotGeometry(offset, stageWidth) {
   const abs = Math.abs(offset);
   const sign = offset < 0 ? -1 : 1;
+  const xs = stageWidth < 460;
   const compact = stageWidth < 680;
   const tablet = stageWidth < 1024;
 
   if (abs === 0) {
     return {
       x: 0,
-      y: compact ? -6 : -10,
-      z: compact ? 80 : 128,
+      y: compact ? -4 : -10,
+      z: xs ? 56 : compact ? 80 : 128,
       rotateY: 0,
-      scale: compact ? 1.08 : 1.14,
+      scale: xs ? 1.04 : compact ? 1.08 : 1.14,
       opacity: 1,
       zIndex: 50
     };
   }
 
   // Smooth parabolic arc sweeping gently backward and curving inward
-  const baseStep = compact ? 104 : tablet ? 148 : 186;
+  const baseStep = xs ? 80 : compact ? 102 : tablet ? 148 : 186;
   const xDist =
     abs === 1
       ? baseStep * 1.28
@@ -41,7 +42,7 @@ function computeSlotGeometry(offset, stageWidth) {
               ? baseStep * 4.2
               : baseStep * 4.65;
 
-  const z = -Math.pow(abs, 1.38) * (compact ? 68 : 88);
+  const z = -Math.pow(abs, 1.38) * (xs ? 52 : compact ? 68 : 88);
   const y = Math.pow(abs, 1.25) * (compact ? 4 : 6);
   const rotateY = -sign * Math.min(56, 17 + (abs - 1) * 9);
   const scale = Math.max(0.58, 1 - abs * 0.082);
@@ -205,8 +206,9 @@ export default function CurvedBookshelf3D({
     st.active = false;
     const dx = dragOffsetPx;
     setDragOffsetPx(0);
-    if (Math.abs(dx) > 42) {
-      const steps = Math.max(1, Math.min(3, Math.round(Math.abs(dx) / 90)));
+    const swipeThreshold = stageWidth < 640 ? 30 : 42;
+    if (Math.abs(dx) > swipeThreshold) {
+      const steps = Math.max(1, Math.min(3, Math.round(Math.abs(dx) / (stageWidth < 640 ? 75 : 90))));
       stepTo(clampedIndex + (dx < 0 ? steps : -steps));
     }
     // Clear moved flag on next tick so click handler sees it

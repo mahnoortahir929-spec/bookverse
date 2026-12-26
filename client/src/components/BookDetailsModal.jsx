@@ -115,28 +115,15 @@ export default function BookDetailsModal({ book: initialBook, bookId, onClose })
             {loading ? 'Loading edition details…' : 'Book not found.'}
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '2.5rem',
-              padding: '2.5rem'
-            }}
-          >
+          <div className="bv-book-modal-grid">
             {/* Cover Showcase */}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1.25rem' }}>
-              <div
-                style={{
-                  width: 240,
-                  height: 360,
-                  filter: 'drop-shadow(0 28px 36px rgba(32, 22, 12, 0.28))'
-                }}
-              >
+              <div className="bv-book-modal-cover">
                 <BookCover book={book} size="L" priority />
               </div>
 
               {book.progress && (
-                <div style={{ width: 240 }}>
+                <div style={{ width: '100%', maxWidth: 230 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.35rem' }}>
                     <span>Reading progress</span>
                     <span>{Math.round(book.progress.progress_percent)}% · p. {book.progress.current_page}</span>

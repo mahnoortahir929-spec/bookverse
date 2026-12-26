@@ -408,13 +408,13 @@ export default function AdminDashboardPage() {
       {/* Add / Edit Book Modal */}
       {modalOpen && (
         <div className="bv-modal-backdrop" onClick={() => setModalOpen(false)}>
-          <div className="bv-modal-card" style={{ maxWidth: 680, padding: '2rem' }} onClick={(e) => e.stopPropagation()}>
+          <div className="bv-modal-card" style={{ maxWidth: 680, padding: 'clamp(1.2rem, 4vw, 2rem)' }} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="icon-btn bv-modal-close" aria-label="Close modal" onClick={() => setModalOpen(false)}><X size={16} /></button>
             <h2 className="serif" style={{ fontSize: '1.9rem', margin: '0 0 1.25rem', fontWeight: 500 }}>
               {editingId ? 'Edit Book Metadata' : 'Add New Book'}
             </h2>
 
-            <form onSubmit={handleSaveBook} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.9rem' }}>
+            <form onSubmit={handleSaveBook} className="bv-admin-form-grid">
               <div style={{ gridColumn: '1 / -1' }}>
                 <label htmlFor="admin-book-title" style={{ display: 'block', fontSize: '0.72rem', color: 'var(--ink-muted)', marginBottom: '0.25rem' }}>Title *</label>
                 <input id="admin-book-title" name="title" className="bv-input" style={{ width: '100%' }} required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
@@ -504,7 +504,7 @@ export default function AdminDashboardPage() {
       {/* Reading Content Editor Modal */}
       {contentBook && (
         <div className="bv-modal-backdrop" onClick={() => setContentBook(null)}>
-          <div className="bv-modal-card" style={{ maxWidth: 740, padding: '2rem' }} onClick={(e) => e.stopPropagation()}>
+          <div className="bv-modal-card" style={{ maxWidth: 740, padding: 'clamp(1.2rem, 4vw, 2rem)' }} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="icon-btn bv-modal-close" aria-label="Close content editor" onClick={() => setContentBook(null)}><X size={16} /></button>
             <h2 className="serif" style={{ fontSize: '1.85rem', margin: '0 0 0.25rem', fontWeight: 500 }}>Manage Reading Content</h2>
             <p style={{ margin: '0 0 1.2rem', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>

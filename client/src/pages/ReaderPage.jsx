@@ -294,24 +294,24 @@ export default function ReaderPage() {
           padding: '0.65rem 1.25rem'
         }}
       >
-        <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div className="bv-reader-bar-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
             <Link
               to={`/category/${book.category_slug}`}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: palette.muted }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: palette.muted, flexShrink: 0 }}
             >
-              <ArrowLeft size={15} /> Back
+              <ArrowLeft size={15} /> <span className="hide-xs">Back</span>
             </Link>
             <span style={{ color: palette.border }}>|</span>
             <div style={{ minWidth: 0 }}>
-              <div className="serif" style={{ fontSize: '1.12rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 320 }}>
+              <div className="bv-reader-title">
                 {book.title}
               </div>
               <div style={{ fontSize: '0.7rem', color: palette.muted }}>{book.author}</div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <div className="bv-reader-controls">
             {saveStatus && (
               <span style={{ fontSize: '0.7rem', color: palette.accent, marginRight: '0.25rem' }}>{saveStatus}</span>
             )}
@@ -415,18 +415,11 @@ export default function ReaderPage() {
       {/* Main Reading Sheet */}
       <div style={{ flex: 1, padding: '2.25rem 1.25rem 3rem' }}>
         <article
+          className="bv-reader-sheet"
           style={{
-            maxWidth: 740,
-            margin: '0 auto',
-            minHeight: '62vh',
             background: palette.paper,
             border: `1px solid ${palette.border}`,
-            borderRadius: 16,
-            padding: 'clamp(1.75rem, 5vw, 3.6rem) clamp(1.5rem, 5vw, 4rem)',
-            boxShadow: theme === 'dark' ? '0 30px 60px -24px rgba(0,0,0,0.65)' : '0 24px 60px -28px rgba(42,31,20,0.18)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between'
+            boxShadow: theme === 'dark' ? '0 30px 60px -24px rgba(0,0,0,0.65)' : '0 24px 60px -28px rgba(42,31,20,0.18)'
           }}
         >
           <div>
@@ -500,14 +493,7 @@ export default function ReaderPage() {
               }}
             >
               {(pageData?.paragraphs || []).map((para, i) => (
-                <p
-                  key={i}
-                  style={{
-                    margin: '0 0 1.3em',
-                    textAlign: 'justify',
-                    hyphens: 'auto'
-                  }}
-                >
+                <p key={i} className="bv-reader-paragraph">
                   {renderFormattedParagraph(para)}
                 </p>
               ))}
@@ -613,16 +599,7 @@ export default function ReaderPage() {
         </article>
 
         {/* Bottom Page Turning Controls */}
-        <div
-          style={{
-            maxWidth: 740,
-            margin: '1.5rem auto 0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1rem'
-          }}
-        >
+        <div className="bv-reader-nav">
           <button
             type="button"
             className="btn btn-outline"
@@ -633,7 +610,7 @@ export default function ReaderPage() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            <ChevronLeft size={16} /> Previous Page
+            <ChevronLeft size={16} /> Prev<span className="hide-xs">ious Page</span>
           </button>
 
           <input
@@ -643,7 +620,7 @@ export default function ReaderPage() {
             value={currentPage}
             onChange={(e) => setCurrentPage(Number(e.target.value))}
             aria-label="Jump to page"
-            style={{ flex: 1, accentColor: palette.accent, cursor: 'pointer' }}
+            style={{ flex: 1, minWidth: 80, accentColor: palette.accent, cursor: 'pointer' }}
           />
 
           <button
@@ -656,7 +633,7 @@ export default function ReaderPage() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            Next Page <ChevronRight size={16} />
+            Next<span className="hide-xs"> Page</span> <ChevronRight size={16} />
           </button>
         </div>
 

@@ -109,17 +109,8 @@ export default function HomePage({ onSelectBook }) {
           </p>
 
           {/* Horizontal Category Shelf Selector + Vertical Shelf Switch */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.55rem',
-              marginTop: '0.85rem',
-              maxWidth: '100%'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0 }}>
+          <div className="bv-shelf-switcher-row">
+            <div className="bv-vertical-shelf-btns">
               <button
                 type="button"
                 className="icon-btn"
@@ -268,37 +259,11 @@ export default function HomePage({ onSelectBook }) {
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {categories.map((cat, idx) => (
-            <Link
-              key={cat.slug}
-              to={`/category/${cat.slug}`}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '48px minmax(180px, 260px) 1fr auto',
-                alignItems: 'center',
-                gap: '1.25rem',
-                padding: '1.15rem 0.75rem',
-                borderBottom: '1px solid var(--border-hairline)',
-                transition: 'background-color 0.2s ease, padding-left 0.2s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(237, 230, 217, 0.35)';
-                e.currentTarget.style.paddingLeft = '1.2rem';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.paddingLeft = '0.75rem';
-              }}
-            >
-              <span style={{ fontSize: '0.78rem', color: 'var(--accent-bronze)', fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
-                {String(idx + 1).padStart(2, '0')}
-              </span>
-              <span className="serif" style={{ fontSize: '1.65rem', fontWeight: 500, color: 'var(--ink-primary)' }}>
-                {cat.name}
-              </span>
-              <span style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {cat.description}
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.78rem', color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>
+            <Link key={cat.slug} to={`/category/${cat.slug}`} className="bv-room-row">
+              <span className="bv-room-num">{String(idx + 1).padStart(2, '0')}</span>
+              <span className="bv-room-name">{cat.name}</span>
+              <span className="bv-room-desc">{cat.description}</span>
+              <span className="bv-room-meta">
                 <span style={{ fontVariantNumeric: 'tabular-nums' }}>{cat.book_count} books</span>
                 <ArrowRight size={15} color="var(--accent-bronze)" />
               </span>
